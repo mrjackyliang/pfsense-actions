@@ -405,7 +405,6 @@
         "nova"
       ],
       "patterns": [
-        "graphify-out/",
         "api-tokens.json",
         ".data/",
         ".secrets/"
@@ -419,8 +418,7 @@
         ".changelog",
         "apps/docs",
         "assets",
-        "conventions",
-        "graphify-out"
+        "conventions"
       ]
     }
   },
@@ -473,6 +471,11 @@
         "enabled": true
       }
     },
+    "github-action": {
+      "sync-identity": {
+        "enabled": true
+      }
+    },
     "license": {
       "update-copyright": {
         "enabled": true
@@ -496,10 +499,18 @@
             "thumbnailDatabase": true
           }
         }
+      },
+      "sync-versions": {
+        "enabled": true
       }
     },
     "nova-config": {
       "normalize-order": {
+        "enabled": true
+      }
+    },
+    "pfsense": {
+      "sync-identity": {
         "enabled": true
       }
     },
@@ -522,6 +533,11 @@
     },
     "tsconfig": {
       "sync-references": {
+        "enabled": true
+      }
+    },
+    "xcodegen": {
+      "exclude-agent-folders": {
         "enabled": true
       }
     },
@@ -763,11 +779,14 @@
   "settings": {
     "changelog": {
       "workspaceOrder": [
-        "pfsense-actions-app-api"
+        "pfsense-actions-app-api",
+        "pfsense-actions-project",
+        "pfsense-actions-docs",
+        "pfsense-actions-tool-docker"
       ]
     },
     "coverage": {
-      "minimum": 70
+      "minimum": 75
     },
     "lockStepVersioning": true,
     "runWorkspaces": {

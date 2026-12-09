@@ -1627,6 +1627,245 @@ describe('console API', () => {
       status: 200,
     }));
 
+    expect(await client.request('PUT', '/api/v1/diagnostics', {
+      debugLogging: true,
+    })).toEqual(expect.objectContaining({
+      body: {
+        debugLogging: true,
+      },
+      status: 200,
+    }));
+
+    expect(await client.request('PUT', '/api/v1/diagnostics', {
+      debugLogging: false,
+    })).toEqual(expect.objectContaining({
+      body: {
+        debugLogging: false,
+      },
+      status: 200,
+    }));
+
+    expect(await client.request('GET', '/api/v1/diagnostics')).toEqual(expect.objectContaining({
+      body: {
+        debugLogging: false,
+      },
+      status: 200,
+    }));
+
+    return;
+  });
+
+  it('saves pfSense SSH settings only after a test sign-in works', async () => {
+    if (harness === undefined) {
+      throw new Error('The test server is not running.');
+    }
+
+    const client: Tests_Routes_Api_Client = createClient(harness['baseUrl']);
+
+    await claim(client, harness);
+
+    expect(await client.request('GET', '/api/v1/connection')).toEqual(expect.objectContaining({
+      body: {
+        configured: false,
+      },
+      status: 200,
+    }));
+
+    expect(await client.request('GET', '/api/v1/overview')).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        administrator: {
+          createdAt: expect.any(String),
+          username: 'admin',
+        },
+        connection: {
+          configured: false,
+        },
+        tokenCount: 0,
+        uptimeSeconds: expect.any(Number),
+        version: expect.any(String),
+      }),
+      status: 200,
+    }));
+
+    expect(await client.request('POST', '/api/v1/connection/test')).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'connection_not_configured',
+          message: 'Save the pfSense connection first.',
+        },
+      },
+      status: 409,
+    }));
+
+    expect(await client.request('PUT', '/api/v1/connection', {
+      credential: 'fixture-password',
+      credentialType: 'password',
+      pfsenseSshIp: 'firewall.local',
+      pfsenseSshPort: 22,
+      pfsenseUsername: 'fixture-user',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'invalid_request',
+          issues: [expect.objectContaining({
+            field: 'pfsenseSshIp',
+            message: 'Enter an IPv4 or IPv6 address.',
+          })],
+        }),
+      }),
+      status: 422,
+    }));
+
+    expect(await client.request('PUT', '/api/v1/connection', {
+      credentialType: 'password',
+      pfsenseSshIp: '192.0.2.1',
+      pfsenseSshPort: 22,
+      pfsenseUsername: 'fixture-user',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'credential_required',
+          issues: [{
+            field: 'credential',
+            message: 'Enter the SSH password.',
+            path: ['credential'],
+          }],
+          message: 'Enter the password or private key.',
+        },
+      },
+      status: 422,
+    }));
+
+    apiMocks['login'].mockResolvedValueOnce({
+      action: 'LOGIN',
+      info: null,
+      success: false,
+    });
+
+    expect(await client.request('PUT', '/api/v1/connection', {
+      credential: 'wrong-fixture-password',
+      credentialType: 'password',
+      pfsenseSshIp: '192.0.2.1',
+      pfsenseSshPort: 22,
+      pfsenseUsername: 'fixture-user',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'connection_failed',
+          message: 'pfSense Actions couldn\'t sign in over SSH with these settings. Nothing was saved.',
+        },
+      },
+      status: 502,
+    }));
+
+    expect(apiMocks['logout']).toHaveBeenCalledTimes(1);
+
+    expect(await client.request('GET', '/api/v1/connection')).toEqual(expect.objectContaining({
+      body: {
+        configured: false,
+      },
+      status: 200,
+    }));
+
+    expect(await client.request('PUT', '/api/v1/connection', {
+      credential: 'fixture-password',
+      credentialType: 'password',
+      pfsenseSshIp: '192.0.2.1',
+      pfsenseSshPort: 22,
+      pfsenseUsername: 'fixture-user',
+    })).toEqual(expect.objectContaining({
+      body: {
+        configured: true,
+        credentialSaved: true,
+        credentialType: 'password',
+        pfsenseSshIp: '192.0.2.1',
+        pfsenseSshPort: 22,
+        pfsenseUsername: 'fixture-user',
+      },
+      status: 200,
+    }));
+
+    expect(await client.request('PUT', '/api/v1/connection', {
+      credentialType: 'password',
+      pfsenseSshIp: '192.0.2.2',
+      pfsenseSshPort: 2222,
+      pfsenseUsername: 'fixture-user',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        configured: true,
+        pfsenseSshIp: '192.0.2.2',
+        pfsenseSshPort: 2222,
+      }),
+      status: 200,
+    }));
+
+    expect(await client.request('PUT', '/api/v1/connection', {
+      credentialType: 'privateKey',
+      pfsenseSshIp: '192.0.2.2',
+      pfsenseSshPort: 2222,
+      pfsenseUsername: 'fixture-user',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'credential_required',
+          issues: [expect.objectContaining({
+            message: 'Paste the SSH private key.',
+          })],
+        }),
+      }),
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/connection/test')).toEqual(expect.objectContaining({
+      body: {
+        connected: true,
+      },
+      status: 200,
+    }));
+
+    apiMocks['login'].mockResolvedValueOnce({
+      action: 'LOGIN',
+      info: null,
+      success: false,
+    });
+
+    expect(await client.request('POST', '/api/v1/connection/test')).toEqual(expect.objectContaining({
+      body: {
+        connected: false,
+      },
+      status: 200,
+    }));
+
+    expect(await client.request('GET', '/api/v1/activity')).toEqual(expect.objectContaining({
+      body: {
+        items: expect.arrayContaining([
+          expect.objectContaining({
+            action: 'connection-tested',
+            outcome: 'failed',
+          }),
+          expect.objectContaining({
+            action: 'connection-tested',
+            outcome: 'succeeded',
+          }),
+          expect.objectContaining({
+            action: 'connection-update',
+            outcome: 'failed',
+          }),
+        ]),
+      },
+      status: 200,
+    }));
+
+    expect(await client.request('GET', '/api/v1/overview')).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        connection: expect.objectContaining({
+          configured: true,
+          pfsenseSshIp: '192.0.2.2',
+        }),
+      }),
+      status: 200,
+    }));
+
     return;
   });
 
@@ -1698,6 +1937,16 @@ describe('console API', () => {
         pfsenseSshIp: '192.0.2.1',
       }),
       status: 200,
+    }));
+
+    expect(await restartedClient.request('POST', '/api/v1/connection/test')).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'connection_not_configured',
+          message: 'Enter the password or private key again, then save the connection.',
+        },
+      },
+      status: 409,
     }));
 
     expect(await reader.request('GET', '/api/v1/system')).toEqual(expect.objectContaining({
@@ -1838,6 +2087,583 @@ describe('console API', () => {
         }),
       }),
       status: 401,
+    }));
+
+    return;
+  });
+
+  it('confirms the current password before changing the password or username', async () => {
+    if (harness === undefined) {
+      throw new Error('The test server is not running.');
+    }
+
+    const client: Tests_Routes_Api_Client = createClient(harness['baseUrl']);
+    const otherBrowser: Tests_Routes_Api_Client = createClient(harness['baseUrl']);
+
+    await claim(client, harness);
+
+    await otherBrowser.request('POST', '/api/v1/auth/login', {
+      password: 'fixture admin password',
+      username: 'admin',
+    });
+
+    expect(await client.request('POST', '/api/v1/auth/password', {
+      currentPassword: 'fixture admin password',
+      newPassword: 'too short',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'invalid_request',
+          issues: [{
+            field: 'newPassword',
+            message: 'Use at least 12 characters.',
+            path: ['newPassword'],
+          }],
+          message: 'Use at least 12 characters.',
+        },
+      },
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/password', {
+      currentPassword: 'wrong password guess',
+      newPassword: 'replacement admin password',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'password_incorrect',
+          issues: [{
+            field: 'currentPassword',
+            message: 'That password is incorrect.',
+            path: ['currentPassword'],
+          }],
+          message: 'That password is incorrect.',
+        },
+      },
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/password', {
+      currentPassword: 'fixture admin password',
+      newPassword: 'replacement admin password',
+    })).toEqual(expect.objectContaining({
+      status: 204,
+    }));
+
+    expect(await client.request('GET', '/api/v1/auth/me')).toEqual(expect.objectContaining({
+      status: 200,
+    }));
+
+    expect(await otherBrowser.request('GET', '/api/v1/auth/me')).toEqual(expect.objectContaining({
+      status: 401,
+    }));
+
+    expect(await createClient(harness['baseUrl']).request('POST', '/api/v1/auth/login', {
+      password: 'fixture admin password',
+      username: 'admin',
+    })).toEqual(expect.objectContaining({
+      status: 401,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/username', {
+      password: 'replacement admin password',
+      username: 'ab',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'invalid_request',
+          issues: [expect.objectContaining({
+            field: 'username',
+          })],
+        }),
+      }),
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/username', {
+      password: 'fixture admin password',
+      username: 'operator',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'password_incorrect',
+          issues: [expect.objectContaining({
+            field: 'password',
+          })],
+        }),
+      }),
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/username', {
+      password: 'replacement admin password',
+      username: 'operator',
+    })).toEqual(expect.objectContaining({
+      body: {
+        administrator: {
+          id: expect.any(String),
+          username: 'operator',
+        },
+      },
+      status: 200,
+    }));
+
+    expect(await client.request('GET', '/api/v1/auth/me')).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        username: 'operator',
+      }),
+      status: 200,
+    }));
+
+    expect(await createClient(harness['baseUrl']).request('POST', '/api/v1/auth/login', {
+      password: 'replacement admin password',
+      username: 'operator',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        status: 'authenticated',
+      }),
+      status: 200,
+    }));
+
+    return;
+  });
+
+  it('stops checking the current password after too many wrong guesses from one address', async () => {
+    if (harness === undefined) {
+      throw new Error('The test server is not running.');
+    }
+
+    const client: Tests_Routes_Api_Client = createClient(harness['baseUrl'], {
+      'X-Forwarded-For': '198.51.100.30',
+    });
+
+    await claim(client, harness);
+
+    const guesses: Tests_Routes_Api_Responses = await Promise.all(Array.from({ length: 10 }, async (_value, guess) => client.request('POST', '/api/v1/auth/totp/setup', {
+      password: `wrong password guess ${guess}`,
+    })));
+
+    expect(guesses.map((guess) => guess['status'])).toEqual(Array.from({ length: 10 }, () => 422));
+
+    const limited: Tests_Routes_Api_Response = await client.request('POST', '/api/v1/auth/totp/setup', {
+      password: 'fixture admin password',
+    });
+
+    expect(limited).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'rate_limited',
+          message: 'Too many attempts. Try again in 15 minutes.',
+        },
+      },
+      status: 429,
+    }));
+
+    expect(Number(limited['headers'].get('Retry-After'))).toBeGreaterThan(0);
+
+    expect(await client.request('GET', '/api/v1/auth/security')).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        totpEnabled: false,
+      }),
+      status: 200,
+    }));
+
+    return;
+  });
+
+  it('walks the authenticator app and its recovery codes through every state', async () => {
+    if (harness === undefined) {
+      throw new Error('The test server is not running.');
+    }
+
+    const client: Tests_Routes_Api_Client = createClient(harness['baseUrl']);
+
+    await claim(client, harness);
+
+    expect(await client.request('POST', '/api/v1/auth/totp/enable', {
+      code: '123456',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'totp_setup_expired',
+          message: 'Authenticator setup expired. Start again.',
+        },
+      },
+      status: 409,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/totp/enable', {
+      code: 'abc',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'invalid_request',
+          message: 'Enter the 6-digit code from your app.',
+        }),
+      }),
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/totp/disable', {
+      password: 'fixture admin password',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'totp_disabled',
+          message: 'The authenticator app is already off.',
+        },
+      },
+      status: 409,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/recovery-codes', {
+      password: 'fixture admin password',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'totp_disabled',
+          message: 'Turn on the authenticator app first.',
+        },
+      },
+      status: 409,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/totp/setup', {})).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'invalid_request',
+          message: 'Enter your password.',
+        }),
+      }),
+      status: 422,
+    }));
+
+    const setup: Tests_Routes_Api_Response = await client.request('POST', '/api/v1/auth/totp/setup', {
+      password: 'fixture admin password',
+    });
+    const secret: Tests_Routes_Api_TotpSecret = String(Reflect.get(Object(setup['body']), 'secret'));
+
+    expect(setup['body']).toEqual(expect.objectContaining({
+      expiresAt: expect.any(String),
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/totp/enable', {
+      code: generateCode(secret, Math.floor(Date.now() / 30_000) + 20),
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'code_invalid',
+          issues: [expect.objectContaining({
+            field: 'code',
+          })],
+        }),
+      }),
+      status: 422,
+    }));
+
+    const enabled: Tests_Routes_Api_Response = await client.request('POST', '/api/v1/auth/totp/enable', {
+      code: generateCode(secret, Math.floor(Date.now() / 30_000)),
+    });
+    const recoveryCodes: Tests_Routes_Api_RecoveryCodes = Reflect.get(Object(enabled['body']), 'recoveryCodes');
+
+    expect(recoveryCodes).toHaveLength(10);
+
+    expect(await client.request('POST', '/api/v1/auth/totp/setup', {
+      password: 'fixture admin password',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'totp_enabled',
+          message: 'The authenticator app is already on.',
+        },
+      },
+      status: 409,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/recovery-codes', {})).toEqual(expect.objectContaining({
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/recovery-codes', {
+      password: 'wrong password guess',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'password_incorrect',
+        }),
+      }),
+      status: 422,
+    }));
+
+    const replaced: Tests_Routes_Api_Response = await client.request('POST', '/api/v1/auth/recovery-codes', {
+      password: 'fixture admin password',
+    });
+    const replacementCodes: Tests_Routes_Api_RecoveryCodes = Reflect.get(Object(replaced['body']), 'recoveryCodes');
+
+    expect(replacementCodes).toHaveLength(10);
+
+    expect(replacementCodes.some((code) => recoveryCodes.includes(code))).toBe(false);
+
+    expect(await client.request('POST', '/api/v1/auth/totp/disable', {})).toEqual(expect.objectContaining({
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/totp/disable', {
+      password: 'wrong password guess',
+    })).toEqual(expect.objectContaining({
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/totp/disable', {
+      password: 'fixture admin password',
+    })).toEqual(expect.objectContaining({
+      status: 204,
+    }));
+
+    expect(await client.request('GET', '/api/v1/auth/security')).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        recoveryCodesRemaining: 0,
+        totpEnabled: false,
+      }),
+      status: 200,
+    }));
+
+    return;
+  });
+
+  it('refuses passkey changes that are malformed, stale, duplicated, or made on another hostname', async () => {
+    if (harness === undefined) {
+      throw new Error('The test server is not running.');
+    }
+
+    const client: Tests_Routes_Api_Client = createClient(harness['baseUrl'], proxyHeaders);
+    const plainClient: Tests_Routes_Api_Client = createClient(harness['baseUrl']);
+    const otherHost: Tests_Routes_Api_Client = createClient(harness['baseUrl'], {
+      'X-Forwarded-Host': 'other.example.net',
+      'X-Forwarded-Proto': 'https',
+    });
+    const authenticator: Tests_Routes_Api_Authenticator = createAuthenticator();
+
+    await claim(client, harness);
+
+    for (const cookie of client['cookies']) {
+      plainClient['cookies'].set(cookie[0], cookie[1]);
+
+      otherHost['cookies'].set(cookie[0], cookie[1]);
+    }
+
+    expect(await client.request('GET', '/api/v1/auth/security')).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        hostname: 'actions.example.net',
+        passkeys: [],
+        passkeysAvailable: true,
+      }),
+      status: 200,
+    }));
+
+    expect(await plainClient.request('GET', '/api/v1/auth/security')).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        passkeysAvailable: false,
+      }),
+      status: 200,
+    }));
+
+    expect(await plainClient.request('POST', '/api/v1/auth/passkeys/register/options', {
+      name: 'MacBook',
+      password: 'fixture admin password',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'passkeys_unavailable',
+        }),
+      }),
+      status: 409,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/passkeys/register/options', {
+      password: 'fixture admin password',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'invalid_request',
+          message: 'Name this passkey.',
+        }),
+      }),
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/passkeys/register/options', {
+      name: 'MacBook',
+      password: 'wrong password guess',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'password_incorrect',
+        }),
+      }),
+      status: 422,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/passkeys/register/verify', {
+      ceremonyId: 'not a ceremony',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'passkey_invalid',
+          message: 'The passkey couldn\'t be verified. Try again.',
+        },
+      },
+      status: 422,
+    }));
+
+    const firstOptions: Tests_Routes_Api_Response = await client.request('POST', '/api/v1/auth/passkeys/register/options', {
+      name: 'MacBook',
+      password: 'fixture admin password',
+    });
+    const firstCreationOptions: Tests_Routes_Api_Options = Reflect.get(Object(firstOptions['body']), 'options');
+
+    Reflect.set(authenticator, 'userHandle', Reflect.get(Object(firstCreationOptions['user']), 'id'));
+
+    expect(await client.request('POST', '/api/v1/auth/passkeys/register/verify', {
+      ceremonyId: 'A'.repeat(43),
+      credential: createRegistration(authenticator, firstCreationOptions, 'https://actions.example.net'),
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'passkey_ceremony_invalid',
+          message: 'That passkey request expired. Try again.',
+        },
+      },
+      status: 409,
+    }));
+
+    expect(await otherHost.request('POST', '/api/v1/auth/passkeys/register/verify', {
+      ceremonyId: Reflect.get(Object(firstOptions['body']), 'ceremonyId'),
+      credential: createRegistration(authenticator, firstCreationOptions, 'https://other.example.net'),
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'passkey_ceremony_invalid',
+        }),
+      }),
+      status: 409,
+    }));
+
+    expect(await client.request('POST', '/api/v1/auth/passkeys/register/verify', {
+      ceremonyId: Reflect.get(Object(firstOptions['body']), 'ceremonyId'),
+      credential: createRegistration(authenticator, firstCreationOptions, 'https://actions.example.net'),
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'passkey_ceremony_invalid',
+        }),
+      }),
+      status: 409,
+    }));
+
+    const secondOptions: Tests_Routes_Api_Response = await client.request('POST', '/api/v1/auth/passkeys/register/options', {
+      name: 'MacBook',
+      password: 'fixture admin password',
+    });
+
+    expect(await client.request('POST', '/api/v1/auth/passkeys/register/verify', {
+      ceremonyId: Reflect.get(Object(secondOptions['body']), 'ceremonyId'),
+      credential: createRegistration(authenticator, firstCreationOptions, 'https://actions.example.net'),
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'passkey_invalid',
+        }),
+      }),
+      status: 422,
+    }));
+
+    const thirdOptions: Tests_Routes_Api_Response = await client.request('POST', '/api/v1/auth/passkeys/register/options', {
+      name: 'MacBook',
+      password: 'fixture admin password',
+    });
+    const added: Tests_Routes_Api_Response = await client.request('POST', '/api/v1/auth/passkeys/register/verify', {
+      ceremonyId: Reflect.get(Object(thirdOptions['body']), 'ceremonyId'),
+      credential: createRegistration(authenticator, Reflect.get(Object(thirdOptions['body']), 'options'), 'https://actions.example.net'),
+    });
+
+    expect(added).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        hostname: 'actions.example.net',
+        id: authenticator['credentialId'].toString('base64url'),
+        name: 'MacBook',
+      }),
+      status: 201,
+    }));
+
+    const fourthOptions: Tests_Routes_Api_Response = await client.request('POST', '/api/v1/auth/passkeys/register/options', {
+      name: 'MacBook again',
+      password: 'fixture admin password',
+    });
+
+    expect(await client.request('POST', '/api/v1/auth/passkeys/register/verify', {
+      ceremonyId: Reflect.get(Object(fourthOptions['body']), 'ceremonyId'),
+      credential: createRegistration(authenticator, Reflect.get(Object(fourthOptions['body']), 'options'), 'https://actions.example.net'),
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'passkey_exists',
+          message: 'This passkey is already added.',
+        },
+      },
+      status: 409,
+    }));
+
+    expect(await client.request('DELETE', '/api/v1/auth/passkeys/not%20a%20passkey', {
+      password: 'fixture admin password',
+    })).toEqual(expect.objectContaining({
+      body: {
+        error: {
+          code: 'passkey_not_found',
+          message: 'That passkey no longer exists.',
+        },
+      },
+      status: 404,
+    }));
+
+    expect(await client.request('DELETE', `/api/v1/auth/passkeys/${authenticator['credentialId'].toString('base64url')}`, {})).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'invalid_request',
+          message: 'Enter your password.',
+        }),
+      }),
+      status: 422,
+    }));
+
+    expect(await client.request('DELETE', `/api/v1/auth/passkeys/${authenticator['credentialId'].toString('base64url')}`, {
+      password: 'wrong password guess',
+    })).toEqual(expect.objectContaining({
+      status: 422,
+    }));
+
+    expect(await client.request('DELETE', '/api/v1/auth/passkeys/AAAAAAAAAAAAAAAAAAAAAA', {
+      password: 'fixture admin password',
+    })).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        error: expect.objectContaining({
+          code: 'passkey_not_found',
+        }),
+      }),
+      status: 404,
+    }));
+
+    expect(await client.request('DELETE', `/api/v1/auth/passkeys/${authenticator['credentialId'].toString('base64url')}`, {
+      password: 'fixture admin password',
+    })).toEqual(expect.objectContaining({
+      status: 204,
+    }));
+
+    expect(await client.request('GET', '/api/v1/auth/security')).toEqual(expect.objectContaining({
+      body: expect.objectContaining({
+        passkeys: [],
+      }),
+      status: 200,
     }));
 
     return;
