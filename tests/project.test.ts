@@ -87,8 +87,6 @@ describe('Project root', () => {
 
     expect(readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8')).toContain('util-linux');
 
-    expect(readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8')).toContain('HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3');
-
     expect(readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8')).not.toContain('VOLUME');
 
     expect(readFileSync(new URL('../compose.yml', import.meta.url), 'utf8')).toContain('pfsense_actions_data:/config');

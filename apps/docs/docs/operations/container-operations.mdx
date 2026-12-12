@@ -31,7 +31,7 @@ Run day-to-day checks on the pfSense Actions container without opening an SSH se
 docker compose ps
 ```
 
-- The <Terminology title="Docker's 30-second check that the service is listening" to="/docs/reference/terminology#deployment-and-container">health check</Terminology> runs every 30 seconds with a 5-second timeout, and it marks the container unhealthy after 3 failures in a row. Failures in the first 30 seconds after a start don't count.
+- The <Terminology title="Docker's 30-second check that the service is listening" to="/docs/reference/terminology#deployment-and-container">health check</Terminology> runs every 30 seconds with a 10-second timeout (a 9-second timeout on the HTTP probe), and it marks the container unhealthy after 3 failures in a row. Failures in the first 810 seconds (13.5 minutes) after a start don't count, giving the container up to 15 minutes to finish starting before it can be marked unhealthy.
 - It confirms every required s6 service is up, then requires `GET /health` on port 22603 to answer `200`.
 - The endpoint doesn't authenticate, read state, or contact pfSense, so a <Terminology title="Can pfSense Actions sign in to pfSense? Yes or no" to="/docs/reference/terminology#api-actions">connectivity check</Terminology> is the way to test the whole path.
 - To get an alert when pfSense stops answering, the <Terminology title="A sign-in every 5 minutes to notice pfSense going down" to="/docs/reference/terminology#notifications">scheduled check</Terminology> described in [Notifications](/docs/console/notifications/#the-scheduled-check) watches the firewall for you.

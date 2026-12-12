@@ -1,5 +1,14 @@
 # pfsense-actions-app-api
 
+## 2.2.5 - 2026-12-12
+
+### UPDATED
+- Nova 0.62.2 and Docusaurus Preset Nova 0.62.2, refreshing Docker conventions.
+- Docker healthcheck startup budget to 15 minutes (--start-period=810s, --timeout=10s), HTTP health probe timeout to 9 seconds, and container operations documentation to match.
+
+### REMOVED
+- Project test assertion on the Nova-generated Dockerfile HEALTHCHECK line.
+
 ## 2.2.4 - 2026-12-12
 
 ### UPDATED
