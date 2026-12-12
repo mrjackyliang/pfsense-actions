@@ -1,5 +1,11 @@
 # pfsense-actions-app-api
 
+## 2.2.4 - 2026-12-12
+
+### UPDATED
+- Dependency pin for glob (15.0.3) in the documentation workspace to address security advisories.
+- Nova 0.62.1 and Docusaurus Preset Nova 0.62.1, splitting GitHub Pages publish jobs and refreshing documentation conventions.
+
 ## 2.2.3 - 2026-12-09
 
 ### UPDATED
