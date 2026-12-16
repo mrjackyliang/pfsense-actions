@@ -19,6 +19,7 @@
   },
   "include": [
     "./src/**/*.test.ts",
+    "./src/types/tests/**/*.d.ts",
     "./tests/**/*.test.ts",
     "./vitest.config.mts"
   ]

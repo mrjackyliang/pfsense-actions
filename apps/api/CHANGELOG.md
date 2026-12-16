@@ -1,5 +1,13 @@
 # pfsense-actions-app-api
 
+## 2.2.6 - 2026-12-16
+
+### UPDATED
+- Nova and Docusaurus preset to 0.65.0. The Docker image no longer ships test tooling such as `vitest` and `happy-dom`, and the documentation site shows a CookieGate privacy banner and a Your Privacy Choices button, loading analytics only after visitors allow them.
+
+### FIXED
+- Keep keyboard focus inside an open dialog, including the phone's More sheet and the access token and notification dialogs, so Tab and Shift+Tab wrap at the boundaries instead of reaching the page behind it. Confirmation dialogs focus the error message when an action is refused, creating an access token moves focus to the Copy token button, each import step opens on Next or Import instead of Back with a keyboard-scrollable step body, and closing a dialog whose opener button is disabled or removed falls back to the page heading. The export file input, account menu button, and toast dismiss button now expose accessible labels for screen readers.
+
 ## 2.2.5 - 2026-12-12
 
 ### UPDATED

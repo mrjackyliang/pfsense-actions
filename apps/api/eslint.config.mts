@@ -28,6 +28,8 @@ export default [
   ...runtimeNode.map((config) => ({
     ...config,
     ignores: [
+      'src/tests/web/**',
+      'src/types/tests/web/**',
       'src/types/web/**',
       'src/web/**',
     ],

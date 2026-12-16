@@ -1,4 +1,8 @@
-import { useId } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+} from 'react';
 
 import {
   Button,
@@ -13,8 +17,11 @@ import type {
   Web_ConfirmDialog_ConfirmDialog_Children,
   Web_ConfirmDialog_ConfirmDialog_ConfirmDisabled,
   Web_ConfirmDialog_ConfirmDialog_ConfirmLabel,
+  Web_ConfirmDialog_ConfirmDialog_DescribedBy,
+  Web_ConfirmDialog_ConfirmDialog_DescriptionIds,
   Web_ConfirmDialog_ConfirmDialog_DialogRef,
   Web_ConfirmDialog_ConfirmDialog_Error,
+  Web_ConfirmDialog_ConfirmDialog_ErrorRef,
   Web_ConfirmDialog_ConfirmDialog_Message,
   Web_ConfirmDialog_ConfirmDialog_MessageId,
   Web_ConfirmDialog_ConfirmDialog_OnCancel,
@@ -58,7 +65,29 @@ export const ConfirmDialog = (props: Web_ConfirmDialog_ConfirmDialog_Props): Web
   const tone: Web_ConfirmDialog_ConfirmDialog_Tone = props['tone'] ?? 'danger';
   const titleId: Web_ConfirmDialog_ConfirmDialog_TitleId = useId();
   const messageId: Web_ConfirmDialog_ConfirmDialog_MessageId = useId();
+  const describedBy: Web_ConfirmDialog_ConfirmDialog_DescribedBy = props['describedBy'] ?? [];
+  const descriptionIds: Web_ConfirmDialog_ConfirmDialog_DescriptionIds = [
+    messageId,
+    ...describedBy,
+  ].join(' ');
   const dialogRef: Web_ConfirmDialog_ConfirmDialog_DialogRef = useDialogFocus(open);
+  const errorRef: Web_ConfirmDialog_ConfirmDialog_ErrorRef = useRef<HTMLDivElement | null>(null);
+
+  // A refused action moves focus to its error, so keyboard and screen reader users hear why.
+  useEffect(() => {
+    if (
+      open === true
+      && error !== ''
+      && errorRef.current !== null
+    ) {
+      errorRef.current.focus();
+    }
+
+    return;
+  }, [
+    error,
+    open,
+  ]);
 
   useEscapeKey(() => {
     if (busy === false) {
@@ -98,7 +127,7 @@ export const ConfirmDialog = (props: Web_ConfirmDialog_ConfirmDialog_Props): Web
 
   return (
     <div className="dialog-backdrop" role="presentation">
-      <section aria-describedby={messageId} aria-labelledby={titleId} aria-modal="true" className="dialog dialog-small" ref={dialogRef} role="alertdialog" tabIndex={-1}>
+      <section aria-describedby={descriptionIds} aria-labelledby={titleId} aria-modal="true" className="dialog dialog-small" ref={dialogRef} role="alertdialog" tabIndex={-1}>
         <div className="dialog-heading">
           <h2 id={titleId}>{title}</h2>
           <button aria-label="Close" className="icon-button" disabled={busy} onClick={onCancel} type="button">
@@ -110,7 +139,7 @@ export const ConfirmDialog = (props: Web_ConfirmDialog_ConfirmDialog_Props): Web
           <p className="dialog-message" id={messageId}>{message}</p>
           {children}
           {(error === '') ? null : (
-            <div className="form-error" role="alert">
+            <div className="form-error" ref={errorRef} role="alert" tabIndex={-1}>
               <Icon name="warning" size={16} />
               <span>{error}</span>
             </div>

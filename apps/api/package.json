@@ -1,6 +1,6 @@
 {
   "name": "pfsense-actions-app-api",
-  "version": "2.2.5",
+  "version": "2.2.6",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -40,7 +40,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@cbnventures/nova": "0.62.2",
+    "@cbnventures/nova": "0.65.0",
     "@types/express": "5.0.0",
     "@types/node": "24.9.1",
     "@types/nodemailer": "8.0.2",

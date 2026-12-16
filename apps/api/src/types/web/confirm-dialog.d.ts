@@ -27,7 +27,10 @@ export type Web_ConfirmDialog_ConfirmDialog_Title = Web_Components_ConfirmDialog
 export type Web_ConfirmDialog_ConfirmDialog_Tone = NonNullable<Web_Components_ConfirmDialog_Props['tone']>;
 export type Web_ConfirmDialog_ConfirmDialog_TitleId = string;
 export type Web_ConfirmDialog_ConfirmDialog_MessageId = string;
+export type Web_ConfirmDialog_ConfirmDialog_DescribedBy = string[];
+export type Web_ConfirmDialog_ConfirmDialog_DescriptionIds = string;
 export type Web_ConfirmDialog_ConfirmDialog_DialogRef = RefObject<HTMLElement | null>;
+export type Web_ConfirmDialog_ConfirmDialog_ErrorRef = RefObject<HTMLDivElement | null>;
 export type Web_ConfirmDialog_ConfirmDialog_Submit_Event = FormEvent<HTMLFormElement>;
 export type Web_ConfirmDialog_ConfirmDialog_Submit_Returns = void;
 export type Web_ConfirmDialog_ConfirmDialog_Submit = (event: Web_ConfirmDialog_ConfirmDialog_Submit_Event) => Web_ConfirmDialog_ConfirmDialog_Submit_Returns;

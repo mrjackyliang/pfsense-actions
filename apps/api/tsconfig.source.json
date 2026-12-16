@@ -24,6 +24,7 @@
   ],
   "exclude": [
     "./src/tests/**/*.ts",
+    "./src/types/tests/**/*.ts",
     "./src/types/web/**/*.ts",
     "./src/web/**/*.ts"
   ]

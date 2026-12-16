@@ -61,6 +61,7 @@ export const BackupFileSource = (props: Web_BackupFileSource_BackupFileSource_Pr
           <span>Choose file…</span>
           <input
             accept="application/json,.json"
+            aria-label="Choose a pfSense Actions export file"
             className="visually-hidden"
             disabled={busy}
             onChange={onFileChange}

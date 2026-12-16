@@ -83,5 +83,20 @@ describe('primitives', () => {
     return;
   });
 
+  it('marks Button with data-dialog-initial-focus only when initialFocus is true', async () => {
+    const iconModule: Tests_Web_Primitives_IconModule = await vi.importActual<Tests_Web_Primitives_IconModule>('@/web/primitives.js');
+
+    expect(renderToStaticMarkup(createElement(iconModule['Button'], {
+      children: 'Next',
+      initialFocus: true,
+    }))).toContain('data-dialog-initial-focus=""');
+
+    expect(renderToStaticMarkup(createElement(iconModule['Button'], {
+      children: 'Back',
+    }))).not.toContain('data-dialog-initial-focus');
+
+    return;
+  });
+
   return;
 });
