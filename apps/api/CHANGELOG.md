@@ -1,5 +1,11 @@
 # pfsense-actions-app-api
 
+## 2.2.7 - 2026-12-17
+
+### UPDATED
+- Nova and Docusaurus preset to 0.66.0.
+- PayPal donation links in funding configuration and README files to use https://liang.casa/paypal.
+
 ## 2.2.6 - 2026-12-16
 
 ### UPDATED
