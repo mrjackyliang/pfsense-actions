@@ -1,6 +1,6 @@
 {
   "name": "pfsense-actions-app-api",
-  "version": "2.2.7",
+  "version": "2.2.8",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -16,7 +16,6 @@
     "check:types-config": "nova utility type-check --project tsconfig.config.json",
     "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
     "check:types-web": "nova utility type-check --project tsconfig.web.json",
-    "check:test": "vitest run",
     "check:coverage": "vitest run --coverage",
     "build": "nova utility run-scripts --sequential --node-env production \"build:*\"",
     "build:reset": "shx rm -rf ./build",
@@ -40,7 +39,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@cbnventures/nova": "0.66.0",
+    "@cbnventures/nova": "0.70.0",
     "@types/express": "5.0.0",
     "@types/node": "24.9.1",
     "@types/nodemailer": "8.0.2",

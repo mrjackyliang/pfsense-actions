@@ -1,5 +1,10 @@
 # pfsense-actions-app-api
 
+## 2.2.8 - 2026-12-22
+
+### UPDATED
+- Nova and Docusaurus preset to 0.70.0, adding Gemini agent conventions, test coverage checks, and a Website Privacy Addendum on the documentation site.
+
 ## 2.2.7 - 2026-12-17
 
 ### UPDATED
