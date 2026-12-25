@@ -1,5 +1,4 @@
-// eslint-disable-next-line n/no-unsupported-features/node-builtins -- The image's Node.js release ships node:sqlite, but the rule still marks it experimental.
-import type { DatabaseSync } from 'node:sqlite';
+import type { Database } from 'better-sqlite3';
 
 import type { Runner as State } from '@/lib/state.js';
 import type {
@@ -90,7 +89,7 @@ export type Tests_Lib_State_DataDirectory = string | undefined;
  *
  * @since 2.0.0
  */
-export type Tests_Lib_State_Database = DatabaseSync;
+export type Tests_Lib_State_Database = Database;
 
 export type Tests_Lib_State_DatabaseDirectory = string;
 
@@ -102,6 +101,13 @@ export type Tests_Lib_State_DatabasePath = string;
  * @since 2.0.0
  */
 export type Tests_Lib_State_GetDataDirectory_Returns = string;
+
+/**
+ * Tests - Lib - State - Journal Mode.
+ *
+ * @since 2.2.9
+ */
+export type Tests_Lib_State_JournalMode = unknown;
 
 /**
  * Tests - Lib - State - Key Path.
@@ -150,6 +156,13 @@ export type Tests_Lib_State_OriginalKey = string;
  * @since 2.0.0
  */
 export type Tests_Lib_State_RecoveryCodes = Lib_State_Runner_EnableTotp_Returns;
+
+/**
+ * Tests - Lib - State - Remaining Scopes.
+ *
+ * @since 2.2.9
+ */
+export type Tests_Lib_State_RemainingScopes = unknown;
 
 /**
  * Tests - Lib - State - Secret.

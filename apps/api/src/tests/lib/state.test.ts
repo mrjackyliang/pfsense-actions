@@ -10,9 +10,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-/* eslint-disable-next-line n/no-unsupported-features/node-builtins -- The image's Node.js release ships node:sqlite, but the rule still marks it experimental. */
-import { DatabaseSync } from 'node:sqlite';
 
+import Database from 'better-sqlite3';
 import {
   afterEach,
   beforeEach,
@@ -45,6 +44,7 @@ import type {
   Tests_Lib_State_DatabasePath,
   Tests_Lib_State_DataDirectory,
   Tests_Lib_State_GetDataDirectory_Returns,
+  Tests_Lib_State_JournalMode,
   Tests_Lib_State_KeyFile,
   Tests_Lib_State_KeyPath,
   Tests_Lib_State_LegacyDatabasePath,
@@ -54,6 +54,7 @@ import type {
   Tests_Lib_State_OriginalKey,
   Tests_Lib_State_PersonalAccessToken,
   Tests_Lib_State_RecoveryCodes,
+  Tests_Lib_State_RemainingScopes,
   Tests_Lib_State_Secret,
   Tests_Lib_State_Session,
   Tests_Lib_State_SetupClaim,
@@ -562,6 +563,105 @@ describe('first-run setup', () => {
     return;
   });
 
+  it('enables WAL mode, enforces foreign keys, persists across reopen, and closes cleanly', () => {
+    const state: Tests_Lib_State_State = createClaimedState();
+    const administrator: Tests_Lib_State_Administrator = state.getAdministrator();
+
+    if (administrator === undefined) {
+      throw new Error('The setup code did not create the administrator.');
+    }
+
+    state.updateConnection({
+      pfsensePassword: 'wal-fixture-password',
+      pfsenseSshIp: '192.0.2.77',
+      pfsenseSshPort: 2222,
+      pfsenseUsername: 'wal-operator',
+    }, 'admin');
+
+    state.setDebugLogging(true, 'admin');
+
+    state.createPasskey(administrator['id'], 'WAL Key', 'actions.example.net', {
+      backedUp: true,
+      counter: 2,
+      deviceType: 'multiDevice',
+      id: 'credential-wal',
+      publicKey: new Uint8Array([
+        7,
+        8,
+        9,
+        10,
+      ]),
+      transports: ['internal'],
+    }, 'admin');
+
+    const createdToken: Tests_Lib_State_CreatedToken = state.createToken({
+      name: 'WAL Scoped Token',
+      scopes: [
+        'pfsense:read',
+        'wol:execute',
+      ],
+    }, 'admin');
+
+    if (createdToken === undefined) {
+      throw new Error('The WAL test token was not created.');
+    }
+
+    const databasePath: Tests_Lib_State_DatabasePath = join(getDataDirectory(), 'database', 'pfsense-actions.sqlite3');
+    const database: Tests_Lib_State_Database = new Database(databasePath);
+    const journalMode: Tests_Lib_State_JournalMode = database.pragma('journal_mode', {
+      simple: true,
+    });
+
+    expect(journalMode).toBe('wal');
+
+    expect(state.removeToken(createdToken['token']['id'], 'admin')).toBe('removed');
+
+    const remainingScopes: Tests_Lib_State_RemainingScopes = database.prepare('SELECT COUNT(*) AS count FROM api_token_scopes WHERE token_id = ?').pluck().get(createdToken['token']['id']);
+
+    expect(remainingScopes).toBe(0);
+
+    database.close();
+
+    state.close();
+
+    expect(() => {
+      state.close();
+
+      return;
+    }).not.toThrow();
+
+    expect(() => state.hasAdministrator()).toThrow();
+
+    const reopenedState: Tests_Lib_State_State = new State(createEnvironment());
+
+    expect(reopenedState.getAdministrator()).toEqual(expect.objectContaining({
+      username: 'admin',
+    }));
+
+    expect(reopenedState.getPfsenseConnection()).toEqual({
+      pfsensePassword: 'wal-fixture-password',
+      pfsenseSshIp: '192.0.2.77',
+      pfsenseSshPort: 2222,
+      pfsenseUsername: 'wal-operator',
+    });
+
+    expect(reopenedState.getDebugLogging()).toBe(true);
+
+    expect(reopenedState.getPasskey('credential-wal')).toEqual(expect.objectContaining({
+      counter: 2,
+      publicKey: new Uint8Array([
+        7,
+        8,
+        9,
+        10,
+      ]),
+    }));
+
+    reopenedState.close();
+
+    return;
+  });
+
   return;
 });
 
@@ -907,7 +1007,7 @@ describe('console state', () => {
       throw new Error('The second token was not created.');
     }
 
-    const database: Tests_Lib_State_Database = new DatabaseSync(join(getDataDirectory(), 'database', 'pfsense-actions.sqlite3'));
+    const database: Tests_Lib_State_Database = new Database(join(getDataDirectory(), 'database', 'pfsense-actions.sqlite3'));
 
     database.prepare('UPDATE api_tokens SET created_at = ? WHERE id = ?').run('2026-01-01T00:00:00.000Z', tokenId);
 
@@ -1304,7 +1404,7 @@ describe('console state', () => {
       pfsenseUsername: 'original-operator',
     }, 'admin');
 
-    const database: Tests_Lib_State_Database = new DatabaseSync(join(getDataDirectory(), 'database', 'pfsense-actions.sqlite3'));
+    const database: Tests_Lib_State_Database = new Database(join(getDataDirectory(), 'database', 'pfsense-actions.sqlite3'));
 
     database.exec('CREATE TRIGGER fail_backup_token BEFORE INSERT ON api_tokens WHEN NEW.name = \'Fail imported token\' BEGIN SELECT RAISE(ABORT, \'fixture import failure\'); END;');
 

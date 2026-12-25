@@ -18,8 +18,8 @@ import {
   dirname,
   join,
 } from 'node:path';
-/* eslint-disable-next-line n/no-unsupported-features/node-builtins -- The image's Node.js release ships node:sqlite, but the rule still marks it experimental. */
-import { DatabaseSync } from 'node:sqlite';
+
+import Database from 'better-sqlite3';
 
 import {
   authenticateRawPersonalAccessToken,
@@ -724,7 +724,7 @@ export class Runner {
 
     this.#databasePath = databasePath;
     this.#keyPath = environment['installationKeyFile'];
-    this.#database = new DatabaseSync(databasePath);
+    this.#database = new Database(databasePath);
     this.#dummyPasswordHash = hashAdministratorPassword('pfsense-actions-invalid-administrator');
 
     this.#database.exec('PRAGMA foreign_keys = ON;');
@@ -2078,7 +2078,7 @@ export class Runner {
   public getAdministratorSecurity(administratorId: Lib_State_Runner_GetAdministratorSecurity_AdministratorId): Lib_State_Runner_GetAdministratorSecurity_Returns {
     const administrator: Lib_State_Runner_GetAdministratorSecurity_Administrator = this.getStoredAdministrator(administratorId);
     const passkeys: Lib_State_Runner_GetAdministratorSecurity_Passkeys = this.getPasskeys(administratorId);
-    const recoveryCodeRow: Lib_State_Runner_GetAdministratorSecurity_RecoveryCodeRow = this.#database.prepare('SELECT COUNT(*) AS count FROM recovery_codes WHERE administrator_id = ?').get(administratorId);
+    const recoveryCodeRow: Lib_State_Runner_GetAdministratorSecurity_RecoveryCodeRow = this.#database.prepare('SELECT COUNT(*) AS count FROM recovery_codes WHERE administrator_id = ?').get(administratorId) as Lib_State_Runner_GetAdministratorSecurity_RecoveryCodeRow;
 
     return {
       passkeys: passkeys.map((passkey) => ({
@@ -3154,7 +3154,7 @@ export class Runner {
    * @since 2.0.0
    */
   private countRows(table: Lib_State_Runner_CountRows_Table): Lib_State_Runner_CountRows_Returns {
-    const row: Lib_State_Runner_CountRows_Row = this.#database.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get();
+    const row: Lib_State_Runner_CountRows_Row = this.#database.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get() as Lib_State_Runner_CountRows_Row;
 
     return Number((row === undefined) ? 0 : row['count']);
   }

@@ -1,5 +1,4 @@
-// eslint-disable-next-line n/no-unsupported-features/node-builtins -- The image's Node.js release ships node:sqlite, but the rule still marks it experimental.
-import type { DatabaseSync, StatementResultingChanges } from 'node:sqlite';
+import type { Database, RunResult } from 'better-sqlite3';
 
 import type {
   connectionUpdate,
@@ -192,7 +191,7 @@ export type Lib_State_Runner_ClaimInstallation_Returns = Shared_Administrator | 
 
 export type Lib_State_Runner_ClaimInstallation_NormalizedCode = string | undefined;
 
-export type Lib_State_Runner_ClaimInstallation_ClaimRow = Record<string, unknown> | undefined;
+export type Lib_State_Runner_ClaimInstallation_ClaimRow = unknown;
 
 export type Lib_State_Runner_ClaimInstallation_PasswordHash = string;
 
@@ -252,7 +251,7 @@ export type Lib_State_Runner_ConsumeRecoveryCode_Returns = boolean;
 
 export type Lib_State_Runner_ConsumeRecoveryCode_NormalizedCode = string | undefined;
 
-export type Lib_State_Runner_ConsumeRecoveryCode_Result = StatementResultingChanges;
+export type Lib_State_Runner_ConsumeRecoveryCode_Result = RunResult;
 
 /**
  * Lib - State - Runner - Count Rows.
@@ -290,7 +289,7 @@ export type Lib_State_Runner_CreatePasskey_Returns = 'conflict' | 'created' | 'n
 
 export type Lib_State_Runner_CreatePasskey_Administrator = Lib_State_Runner_StoredAdministrator | undefined;
 
-export type Lib_State_Runner_CreatePasskey_ExistingPasskey = Record<string, unknown> | undefined;
+export type Lib_State_Runner_CreatePasskey_ExistingPasskey = unknown;
 
 export type Lib_State_Runner_CreatePasskey_CreatedAt = string;
 
@@ -361,7 +360,7 @@ export type Lib_State_Runner_CreateToken_Returns = {
   token: Lib_State_Runner_CreateToken_Returns_Token;
 } | undefined;
 
-export type Lib_State_Runner_CreateToken_ExistingToken = Record<string, unknown> | undefined;
+export type Lib_State_Runner_CreateToken_ExistingToken = unknown;
 
 export type Lib_State_Runner_CreateToken_Id = string;
 
@@ -397,7 +396,7 @@ export type Lib_State_Runner_CreateWebauthnCeremony_ExpiresAt = string;
  *
  * @since 2.0.0
  */
-export type Lib_State_Runner_Database = DatabaseSync;
+export type Lib_State_Runner_Database = Database;
 
 /**
  * Lib - State - Runner - Database Path.
@@ -511,7 +510,7 @@ export type Lib_State_Runner_GetActivity_Limit = number;
 
 export type Lib_State_Runner_GetActivity_Returns = Shared_ActivityEvents;
 
-export type Lib_State_Runner_GetActivity_Rows = Record<string, unknown>[];
+export type Lib_State_Runner_GetActivity_Rows = unknown[];
 
 /**
  * Lib - State - Runner - Get Activity Count.
@@ -562,7 +561,7 @@ export type Lib_State_Runner_GetAdministratorSecurity_RecoveryCodeRow = Record<s
  */
 export type Lib_State_Runner_GetConnection_Returns = Shared_PfsenseConnectionSummary | undefined;
 
-export type Lib_State_Runner_GetConnection_Row = Record<string, unknown> | undefined;
+export type Lib_State_Runner_GetConnection_Row = unknown;
 
 export type Lib_State_Runner_GetConnection_StoredConnection = ReturnType<typeof storedConnection.parse>;
 
@@ -654,7 +653,7 @@ export type Lib_State_Runner_GetRemovedSecrets_AdministratorId = string;
 
 export type Lib_State_Runner_GetRemovedSecrets_Returns = Shared_RemovedSecrets;
 
-export type Lib_State_Runner_GetRemovedSecrets_Rows = Record<string, unknown>[];
+export type Lib_State_Runner_GetRemovedSecrets_Rows = unknown[];
 
 export type Lib_State_Runner_GetRemovedSecrets_RemovedSecret = ReturnType<typeof storedRemovedSecret.parse>;
 
@@ -719,7 +718,7 @@ export type Lib_State_Runner_GetStoredAdministrator_Username = string;
 
 export type Lib_State_Runner_GetStoredAdministrator_Returns = Lib_State_Runner_StoredAdministrator | undefined;
 
-export type Lib_State_Runner_GetStoredAdministrator_Row = Record<string, unknown> | undefined;
+export type Lib_State_Runner_GetStoredAdministrator_Row = unknown;
 
 /**
  * Lib - State - Runner - Get Stored Connection.
@@ -728,7 +727,7 @@ export type Lib_State_Runner_GetStoredAdministrator_Row = Record<string, unknown
  */
 export type Lib_State_Runner_GetStoredConnection_Returns = Shared_PfsenseConnection | undefined;
 
-export type Lib_State_Runner_GetStoredConnection_Row = Record<string, unknown> | undefined;
+export type Lib_State_Runner_GetStoredConnection_Row = unknown;
 
 export type Lib_State_Runner_GetStoredConnection_StoredConnection = ReturnType<typeof storedConnection.parse>;
 
@@ -825,7 +824,7 @@ export type Lib_State_Runner_HasTotp_AdministratorId = string;
 
 export type Lib_State_Runner_HasTotp_Returns = boolean;
 
-export type Lib_State_Runner_HasTotp_Row = Record<string, unknown> | undefined;
+export type Lib_State_Runner_HasTotp_Row = unknown;
 
 /**
  * Lib - State - Runner - Initialize.
@@ -974,7 +973,7 @@ export type Lib_State_Runner_RecordSignInChallengeFailure_Returns = boolean;
 
 export type Lib_State_Runner_RecordSignInChallengeFailure_ChallengeHash = string;
 
-export type Lib_State_Runner_RecordSignInChallengeFailure_Result = StatementResultingChanges;
+export type Lib_State_Runner_RecordSignInChallengeFailure_Result = RunResult;
 
 /**
  * Lib - State - Runner - Remove Locked Secrets.
@@ -1192,7 +1191,7 @@ export type Lib_State_Runner_UpdatePasskeyUsage_Passkey = Shared_AdministratorPa
 
 export type Lib_State_Runner_UpdatePasskeyUsage_LastUsedAt = string;
 
-export type Lib_State_Runner_UpdatePasskeyUsage_Result = StatementResultingChanges;
+export type Lib_State_Runner_UpdatePasskeyUsage_Result = RunResult;
 
 /**
  * Lib - State - Runner - Update Token.
@@ -1209,7 +1208,7 @@ export type Lib_State_Runner_UpdateToken_Returns = Shared_PersonalAccessTokenSum
 
 export type Lib_State_Runner_UpdateToken_ExistingToken = Shared_EnvironmentVariables_PersonalAccessToken | undefined;
 
-export type Lib_State_Runner_UpdateToken_ConflictingToken = Record<string, unknown> | undefined;
+export type Lib_State_Runner_UpdateToken_ConflictingToken = unknown;
 
 export type Lib_State_Runner_UpdateToken_ExpiresAt = string | undefined;
 
@@ -1241,7 +1240,7 @@ export type Lib_State_Runner_VerifyTotp_Now = number;
 
 export type Lib_State_Runner_VerifyTotp_Returns = boolean;
 
-export type Lib_State_Runner_VerifyTotp_Row = Record<string, unknown> | undefined;
+export type Lib_State_Runner_VerifyTotp_Row = unknown;
 
 export type Lib_State_Runner_VerifyTotp_StoredTotp = ReturnType<typeof storedAdministratorTotp.parse>;
 
@@ -1249,7 +1248,7 @@ export type Lib_State_Runner_VerifyTotp_Secret = string;
 
 export type Lib_State_Runner_VerifyTotp_MatchedStep = number | undefined;
 
-export type Lib_State_Runner_VerifyTotp_Result = StatementResultingChanges;
+export type Lib_State_Runner_VerifyTotp_Result = RunResult;
 
 /**
  * Lib - State - Runner - Webauthn Ceremony.
@@ -1286,7 +1285,7 @@ export type Lib_State_Runner_CreateNotificationTarget_ActorId = string;
 
 export type Lib_State_Runner_CreateNotificationTarget_Returns = Shared_NotificationTarget | undefined;
 
-export type Lib_State_Runner_CreateNotificationTarget_ExistingTarget = Record<string, unknown> | undefined;
+export type Lib_State_Runner_CreateNotificationTarget_ExistingTarget = unknown;
 
 export type Lib_State_Runner_CreateNotificationTarget_Id = string;
 
@@ -1308,7 +1307,7 @@ export type Lib_State_Runner_GetNotificationTargets_Returns = Shared_Notificatio
 
 export type Lib_State_Runner_GetStoredNotificationTargets_Returns = Lib_State_Runner_StoredNotificationTarget[];
 
-export type Lib_State_Runner_GetStoredNotificationTargets_Rows = Record<string, unknown>[];
+export type Lib_State_Runner_GetStoredNotificationTargets_Rows = unknown[];
 
 export type Lib_State_Runner_GetStoredNotificationTargets_Target = ReturnType<typeof storedNotificationTarget.parse>;
 
@@ -1355,7 +1354,7 @@ export type Lib_State_Runner_UpdateNotificationTarget_Returns = Shared_Notificat
 
 export type Lib_State_Runner_UpdateNotificationTarget_ExistingTarget = Lib_State_Runner_StoredNotificationTarget | undefined;
 
-export type Lib_State_Runner_UpdateNotificationTarget_ConflictingTarget = Record<string, unknown> | undefined;
+export type Lib_State_Runner_UpdateNotificationTarget_ConflictingTarget = unknown;
 
 export type Lib_State_Runner_UpdateNotificationTarget_Secrets = Record<string, string>;
 

@@ -1,5 +1,12 @@
 # pfsense-actions-app-api
 
+## 2.2.9 - 2026-12-25
+
+### UPDATED
+- SQLite storage from Node's built-in node:sqlite module to better-sqlite3 13.2.0.
+- Docker base images to Node.js 24.24.0 and Debian Trixie 2026-12-18.
+- Nova and Docusaurus preset to 0.70.1, removing the hardcoded privacy policy date from the documentation site configuration.
+
 ## 2.2.8 - 2026-12-22
 
 ### UPDATED

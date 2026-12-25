@@ -9,7 +9,7 @@
   anyone a shell. The canonical text lives in `project.description` in
   `nova.config.json`.
 - **Primary languages:** TypeScript and CSS
-- **Frameworks / runtimes:** Node.js with Express and `node:sqlite`, SSH through
+- **Frameworks / runtimes:** Node.js with Express and `better-sqlite3`, SSH through
   `node-ssh`, a React console built with Vite, Docusaurus with
   `@cbnventures/docusaurus-preset-nova`, and Docker with s6-overlay
 
